@@ -43,13 +43,9 @@ def generate_launch_description():
 
     # Create the launch description
     ld = LaunchDescription()
-
     launch_arguments = LaunchArguments()
-
     launch_arguments.add_to_launch_description(ld)
-
     declare_actions(ld, launch_arguments)
-
     return ld
 
 
@@ -68,31 +64,28 @@ def declare_actions(
             "use_sim_time": launch_args.use_sim_time,
         },
     )
-
     launch_description.add_action(default_controllers)
 
-    play_motion2 = include_scoped_launch_py_description(
-        pkg_name="tiago_bringup",
-        paths=["launch", "tiago_play_motion2.launch.py"],
-        launch_arguments={
-            "arm_type": launch_args.arm_type,
-            "end_effector": launch_args.end_effector,
-            "ft_sensor": launch_args.ft_sensor,
-            "use_sim_time": launch_args.use_sim_time,
-        },
-    )
+    # play_motion2 = include_scoped_launch_py_description(
+    #     pkg_name="tiago_bringup",
+    #     paths=["launch", "tiago_play_motion2.launch.py"],
+    #     launch_arguments={
+    #         "arm_type": launch_args.arm_type,
+    #         "end_effector": launch_args.end_effector,
+    #         "ft_sensor": launch_args.ft_sensor,
+    #         "use_sim_time": launch_args.use_sim_time,
+    #     },
+    # )
+    # launch_description.add_action(play_motion2)
 
-    launch_description.add_action(play_motion2)
-
-    twist_mux = include_scoped_launch_py_description(
-        pkg_name="tiago_bringup",
-        paths=["launch", "twist_mux.launch.py"],
-        launch_arguments={
-            "base_type": launch_args.base_type,
-        }
-    )
-
-    launch_description.add_action(twist_mux)
+    # twist_mux = include_scoped_launch_py_description(
+    #     pkg_name="tiago_bringup",
+    #     paths=["launch", "twist_mux.launch.py"],
+    #     launch_arguments={
+    #         "base_type": launch_args.base_type,
+    #     }
+    # )
+    # launch_description.add_action(twist_mux)
 
     robot_state_publisher = include_scoped_launch_py_description(
         pkg_name="tiago_description",
@@ -111,7 +104,6 @@ def declare_actions(
             "is_public_sim": launch_args.is_public_sim,
         },
     )
-
     launch_description.add_action(robot_state_publisher)
 
     return
