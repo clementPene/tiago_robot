@@ -66,26 +66,26 @@ def declare_actions(
     )
     launch_description.add_action(default_controllers)
 
-    # play_motion2 = include_scoped_launch_py_description(
-    #     pkg_name="tiago_bringup",
-    #     paths=["launch", "tiago_play_motion2.launch.py"],
-    #     launch_arguments={
-    #         "arm_type": launch_args.arm_type,
-    #         "end_effector": launch_args.end_effector,
-    #         "ft_sensor": launch_args.ft_sensor,
-    #         "use_sim_time": launch_args.use_sim_time,
-    #     },
-    # )
-    # launch_description.add_action(play_motion2)
+    play_motion2 = include_scoped_launch_py_description(
+        pkg_name="tiago_bringup",
+        paths=["launch", "tiago_play_motion2.launch.py"],
+        launch_arguments={
+            "arm_type": launch_args.arm_type,
+            "end_effector": launch_args.end_effector,
+            "ft_sensor": launch_args.ft_sensor,
+            "use_sim_time": launch_args.use_sim_time,
+        },
+    )
+    launch_description.add_action(play_motion2)
 
-    # twist_mux = include_scoped_launch_py_description(
-    #     pkg_name="tiago_bringup",
-    #     paths=["launch", "twist_mux.launch.py"],
-    #     launch_arguments={
-    #         "base_type": launch_args.base_type,
-    #     }
-    # )
-    # launch_description.add_action(twist_mux)
+    twist_mux = include_scoped_launch_py_description(
+        pkg_name="tiago_bringup",
+        paths=["launch", "twist_mux.launch.py"],
+        launch_arguments={
+            "base_type": launch_args.base_type,
+        }
+    )
+    launch_description.add_action(twist_mux)
 
     robot_state_publisher = include_scoped_launch_py_description(
         pkg_name="tiago_description",
