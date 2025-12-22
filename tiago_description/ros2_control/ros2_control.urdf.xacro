@@ -1,19 +1,8 @@
 <?xml version="1.0"?>
 <!-- 
   Copyright (c) 2024 PAL Robotics S.L. All rights reserved.
-
-  Licensed under the Apache License, Version 2.0 (the "License");
-  you may not use this file except in compliance with the License.
-  You may obtain a copy of the License at
-
-      http://www.apache.org/licenses/LICENSE-2.0
-
-  Unless required by applicable law or agreed to in writing, software
-  distributed under the License is distributed on an "AS IS" BASIS,
-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-  See the License for the specific language governing permissions and
-  limitations under the License.
- -->
+  Licensed under the Apache License, Version 2.0
+-->
 
 <robot xmlns:xacro="http://ros.org/wiki/xacro" name="tiago">
 
@@ -26,19 +15,11 @@
 
   <!-- Arm, Wrist, FT, EE -->
   <xacro:if value="${has_arm}">
-
-    <!-- Arm -->
     <xacro:include filename="$(find tiago_description)/urdf/arm/arm.ros2_control.xacro" />
-
-    <!-- Wrist -->
     <xacro:include filename="$(find tiago_description)/urdf/arm/wrist.ros2_control.xacro" />
-
-    <!-- FT sensor -->
     <xacro:if value="${has_ft_sensor}">
       <xacro:include filename="$(find tiago_description)/urdf/sensors/ftsensor.ros2_control.xacro"/>
     </xacro:if>
-
-    <!-- End effector -->
     <xacro:if value="${end_effector == 'pal-gripper'}">
       <xacro:include filename="$(find pal_gripper_description)/urdf/gripper.ros2_control.xacro" />
     </xacro:if>
@@ -48,7 +29,6 @@
     <xacro:if value="${end_effector in ['robotiq-2f-85', 'robotiq-2f-140']}">
       <xacro:include filename="$(find pal_robotiq_description)/urdf/robotiq.ros2_control.xacro" />
     </xacro:if>
-
   </xacro:if>
 
   <!-- MACRO DEFINITION-->
@@ -63,16 +43,13 @@
       </gazebo>
     </xacro:if>
 
-    <!-- ROS 2 control config-->
+    <!-- ROS 2 control config PRINCIPAL -->
     <ros2_control name="ros2_control_tiago_system" type="system">
 
       <!-- Execution env config -->
       <hardware>
         <xacro:if value="${use_sim_time}">
           <plugin>gz_ros2_control/GazeboSimSystem</plugin>
-
-        <!-- IMU sensor (only in simulation)-->
-        <xacro:ros2_control_imu name="base_imu_sensor"/>
         </xacro:if>
         <xacro:unless value="${use_sim_time}">
           <plugin>robot_control/RobotControl</plugin>
@@ -94,6 +71,7 @@
       <!-- IMU -->
       <xacro:if value="${use_sim_time}">
         <xacro:ros2_control_imu name="base_imu_sensor"/>
+        <!-- <xacro:ros2_control_pose name="ground_truth_pose"/> -->
       </xacro:if>
 
       <!-- Torso -->
@@ -101,23 +79,18 @@
 
       <!-- Arm, Wrist, FT, EE -->
       <xacro:if value="${has_arm}">
-
-        <!-- Arm -->
         <xacro:ros2_control_arm name="arm_1" reduction="1.0" offset="${arm_1_joint_offset}" />
         <xacro:ros2_control_arm name="arm_2" reduction="1.0" offset="${arm_2_joint_offset}" />
         <xacro:ros2_control_arm name="arm_3" reduction="1.0" offset="${arm_3_joint_offset}" />
         <xacro:ros2_control_arm name="arm_4" reduction="1.0" offset="${arm_4_joint_offset}" />
 
-        <!-- Wrist -->
         <xacro:ros2_control_wrist_rotational name="arm_5" reduction="1.0" offset="${arm_5_joint_offset}" />
         <xacro:ros2_control_wrist_differential name="arm" number_1="6" number_2="7" act_reduction_1="-1.0" act_reduction_2="1.0" jnt_reduction_1="1.0" jnt_reduction_2="-1.0" number_1_offset="${arm_6_joint_offset}" number_2_offset="${arm_7_joint_offset}" />
 
-        <!-- Force Torque sensor -->
         <xacro:if value="${has_ft_sensor}">
           <xacro:ros2_control_force_torque_sensor name="wrist_ft_sensor"/>
         </xacro:if>
 
-        <!-- End effector -->
         <xacro:if value="${end_effector == 'pal-gripper'}">
           <xacro:ros2_control_gripper name="gripper_left_finger" reduction="1.0" />
           <xacro:ros2_control_gripper name="gripper_right_finger" reduction="1.0" />
@@ -131,13 +104,48 @@
         <xacro:if value="${end_effector == 'robotiq-2f-140'}">
           <xacro:ros2_control_robotiq_140_gripper name="gripper" reduction="1.0" />
         </xacro:if>
-
       </xacro:if>
 
       <!-- Head -->
       <xacro:ros2_control_head name="head_1" reduction="1.0" offset="${head_1_joint_offset}" />
       <xacro:ros2_control_head name="head_2" reduction="1.0" offset="${head_2_joint_offset}" />
 
+    </ros2_control>
+
+     <ros2_control name="ros2_control_tiago_odom" type="system">
+      <hardware>
+        <!-- Ton plugin C++ -->
+        <plugin>odometry_gz_hw_interface/OdometryHardware</plugin>
+
+        <!-- DOIT correspondre au topic nav_msgs/Odometry de ta simu -->
+        <param name="topic_name">/mobile_base_controller/odom</param>
+      </hardware>
+
+      <!-- Le "sensor" dont le nom = info_.sensors[0].name dans ton C++ -->
+      <sensor name="base_odom">
+        <!-- Noms EXACTEMENT comme dans export_state_interfaces() -->
+
+        <!-- Position -->
+        <state_interface name="position.x"/>
+        <state_interface name="position.y"/>
+        <state_interface name="position.z"/>
+
+        <!-- Orientation (quaternion) -->
+        <state_interface name="orientation.x"/>
+        <state_interface name="orientation.y"/>
+        <state_interface name="orientation.z"/>
+        <state_interface name="orientation.w"/>
+
+        <!-- Linear velocities -->
+        <state_interface name="linear_velocity.x"/>
+        <state_interface name="linear_velocity.y"/>
+        <state_interface name="linear_velocity.z"/>
+
+        <!-- Angular velocities -->
+        <state_interface name="angular_velocity.x"/>
+        <state_interface name="angular_velocity.y"/>
+        <state_interface name="angular_velocity.z"/>
+      </sensor>
     </ros2_control>
 
   </xacro:macro>
